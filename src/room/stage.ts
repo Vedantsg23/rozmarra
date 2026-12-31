@@ -232,7 +232,7 @@ export class Stage {
         t = ROOMS[i].title,
         room = v.wide ? Math.min(v.w * 0.42, v.h * 0.84) : (v.w - v.edge - 74) * (t.keep ?? 1),
         bent = top - wallY(v, LINE, this.things[i]?.reach ?? 0),
-        over = v.wide ? (top - bent) * 0.93 : top * 0.42,
+        over = v.wide ? (top - bent) * 0.93 : top * (v.w / v.h > 0.7 ? 0.32 : 0.42),
         low = v.h * 0.03;
       if (!this.lettered.has(i)) this.lettered.set(i, settings(t).map(letter));
       const fit = (l: ReturnType<typeof letter>) =>
@@ -296,7 +296,7 @@ export class Stage {
     this.things.forEach((t, i) => {
       if (!t) return;
       const near = Math.abs(this.at - i);
-      t.group.visible = near < 1.05;
+      t.group.visible = near < 0.7; // further away than that it is out of sight on any screen
       if (near < 0.75 && t.update(dt, this.time, near < 0.4)) moved = true;
     });
     if (moved) this.renderer.shadowMap.needsUpdate = true;

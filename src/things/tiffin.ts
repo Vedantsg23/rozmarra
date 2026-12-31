@@ -1,5 +1,6 @@
 /** The tiffin: four boxes, a lid, and one long clasp that holds them shut. */
 import * as THREE from "three";
+import { NOT_MIRRORED } from "../room/room";
 import { shade, strip, turn, type Corner } from "../room/turn";
 import { dal, okra, rice, roti } from "./food";
 import { make, steel } from "./materials";
@@ -25,6 +26,7 @@ export class Tiffin implements Thing {
   readonly hits: THREE.Object3D[] = [];
   readonly line: Timeline;
   private boxes: THREE.Group[] = [];
+  private lunch: THREE.Group[] = [];
   private lid = new THREE.Group();
   private bail = new THREE.Group();
   private clasps: THREE.Group[] = [];
@@ -68,7 +70,9 @@ export class Tiffin implements Thing {
         ? mix(0.22, 1, clamp((p.y - 0.1) / 0.5))
         : mix(0.35, 1, ramp(0.0, 0.17, p.y)) * mix(1, 0.62, ramp(0.54, 0.592, p.y) * (r < 0.73 ? 1 : 0));
     });
-    const lunch = [rice(fine), dal(), okra(), roti()];
+    const lunch = (this.lunch = [rice(fine), dal(), okra(), roti()]);
+    // nobody can see into the boxes from below the counter
+    for (const l of lunch) l.traverse((o) => o.layers.set(NOT_MIRRORED));
     for (let i = 0; i < 4; i++) {
       const b = new THREE.Group();
       b.add(make(shape, bright), lunch[i]);
@@ -213,6 +217,7 @@ export class Tiffin implements Thing {
 
   private pose() {
     const t = this.line.t;
+    for (const l of this.lunch) l.visible = t > 0.6;
     this.clasps.forEach((c, i) => {
       c.rotation.z = (i ? -1 : 1) * 1.9 * ramp(i * 0.1, 0.22 + i * 0.1, t);
     });

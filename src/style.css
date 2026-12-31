@@ -331,7 +331,7 @@ nav small {
   .walk .words {
     width: auto;
     right: var(--edge);
-    top: calc(100svh - clamp(244px, 37.5svh, 340px) + 12px);
+    top: calc(100svh - 266px);
     font-size: clamp(14.5px, min(4.15vw, 1.98svh), 21px);
     line-height: 1.44;
   }

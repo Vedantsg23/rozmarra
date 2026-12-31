@@ -16,6 +16,7 @@ export class Sign implements Thing {
   lean = 0.1;
   reach = 0.1;
   readonly hits: THREE.Object3D[] = [];
+  private hung = new THREE.Group();
   private plate = new THREE.Group();
   private tea = new THREE.Group();
   private swing = 0.05;
@@ -37,10 +38,11 @@ export class Sign implements Thing {
     // everything swings from one nail
     const nail = [0, 3.62, WALL + 0.12] as const;
     this.plate.position.set(...nail);
-    this.group.add(this.plate);
-    const n = add(new THREE.CylinderGeometry(0.05, 0.05, 0.3, 16).rotateX(Math.PI / 2), iron, nail[0], nail[1], nail[2] - 0.02);
+    this.hung.add(this.plate);
+    this.group.add(this.hung);
+    const n = add(new THREE.CylinderGeometry(0.05, 0.05, 0.3, 16).rotateX(Math.PI / 2), iron, nail[0], nail[1], nail[2] - 0.02, this.hung);
     n.rotation.x = -0.25;
-    add(new THREE.SphereGeometry(0.075, 16, 10).scale(1, 1, 0.5), iron, nail[0], nail[1] + 0.03, nail[2] + 0.13);
+    add(new THREE.SphereGeometry(0.075, 16, 10).scale(1, 1, 0.5), iron, nail[0], nail[1] + 0.03, nail[2] + 0.13, this.hung);
     // a plate of steel, pressed a little hollow, dipped in enamel and baked
     const g = new THREE.PlaneGeometry(W, H, 60, 34),
       p = g.attributes.position,
@@ -213,12 +215,18 @@ export class Sign implements Thing {
     glass.renderOrder = 2;
     t.add(glass);
     const plate = touchable("sign", new THREE.BoxGeometry(W, H + 0.3, 0.2), 0, drop, 0.05),
-      cup = touchable("tea", new THREE.CylinderGeometry(0.42, 0.34, 1, 12), 0.55, 0.45, 0.55);
+      cup = touchable("tea", new THREE.CylinderGeometry(0.42, 0.34, 1, 12), 0, 0.45, 0);
     this.plate.add(plate);
-    this.group.add(cup);
     this.hits.push(plate, cup);
-    this.steam.mesh.position.set(0.55, 0.72, 0.56);
-    this.group.add(this.steam.mesh);
+    this.steam.mesh.position.set(0, 0.72, 0.01);
+    t.add(cup, this.steam.mesh);
+  }
+
+  /** On a tall screen the title is right above the sign, so the sign hangs lower and the tea moves out of its way. */
+  arrange(wide: boolean) {
+    this.hung.position.y = wide ? 0 : -0.52;
+    this.tea.position.x = wide ? 0.55 : 1.25;
+    this.feet = [[this.tea.position.x, 0.55, 0.36, 0.8]];
   }
 
   /** Give it a push. */

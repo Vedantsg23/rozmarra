@@ -33,10 +33,15 @@ export function viewFor(w: number, h: number): View {
       text: 0,
       edge: Math.round(Math.max(w * 0.062, w / 2 - h * 0.93)),
     };
+  // the longest text on the wall has some 260 letters: how many lines is that here, with a button under it and the time below?
+  const type = Math.min(21, Math.max(14.5, Math.min(w * 0.0415, h * 0.0198))),
+    edge = Math.round(Math.max(20, w * 0.05)),
+    lines = Math.ceil(262 / ((w - 2 * edge) / (type * 0.475))),
+    text = Math.round(130 + type * (0.8 + lines * 1.44));
   const eye = 2.6,
     lift = 3.2,
-    dist = Math.max(17, 4.75 / across + 2.4),
-    text = Math.min(340, Math.max(244, h * 0.375));
+    // far enough back to fit the widest thing across, and the tallest between the title and the words
+    dist = Math.max(17, 4.75 / across + 2.4, (4.4 * h) / (2 * T * Math.max(120, h - text - h * 0.085)) + EYE.z);
   // words go below the counter: slide the picture up until its lower edge clears them, even when we lean over
   return {
     w,
@@ -46,7 +51,7 @@ export function viewFor(w: number, h: number): View {
     lift,
     dist,
     text,
-    edge: Math.round(Math.max(20, w * 0.05)),
+    edge,
     side: 0,
     shift: 1 - (2 * (h - text)) / h + (SLAB + eye + lift) / ((dist - DEEP) * T) - lift / ((dist - EYE.z) * T),
   };
