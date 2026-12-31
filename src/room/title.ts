@@ -25,14 +25,16 @@ export const settings = (t: Title): string[][][] => [
   ...(t.latin.length > 1 ? [[...t.latin.map((l) => [l]), [t.hindi]]] : []),
 ];
 
-/** Draw a title in rows. Returns the picture, its shape, and where its lowest line of letters stands. */
+export type Lettered = ReturnType<typeof letter>;
+
+/** Set a title in rows: its shape, where its lowest line of letters stands, and the picture itself once somebody asks for it. */
 export function letter(rows: string[][]) {
   const cv = document.createElement("canvas"),
-    c = cv.getContext("2d")!;
-  const pen = () => {
-    c.font = `400 ${SIZE}px ${DECK}`;
-    c.lineJoin = "round";
-  };
+    c = cv.getContext("2d")!,
+    pen = () => {
+      c.font = `400 ${SIZE}px ${DECK}`;
+      c.lineJoin = "round";
+    };
   pen();
   const size = rows.map((r) => {
     const m = r.map((w) => c.measureText(w));
@@ -44,11 +46,25 @@ export function letter(rows: string[][]) {
   });
   const at: number[] = [];
   size.forEach((s, i) => at.push(i ? at[i - 1] + Math.max(SIZE * 0.84, size[i - 1].down + s.up + SIZE * 0.1) : PAD + s.up));
-  const last = size.length - 1;
-  cv.width = Math.ceil(Math.max(...size.map((s) => s.wide)) + PAD * 2);
-  cv.height = Math.ceil(at[last] + size[last].down + PAD);
+  const last = size.length - 1,
+    w = Math.ceil(Math.max(...size.map((s) => s.wide)) + PAD * 2),
+    h = Math.ceil(at[last] + size[last].down + PAD);
+  let tex: THREE.Texture | null = null;
+  return {
+    ratio: w / h,
+    base: at[last] / h,
+    pad: PAD / w,
+    em: SIZE / h,
+    drop: size[last].down / h,
+    paint: () => (tex ??= paint(cv, c, pen, rows, at, w, h)),
+  };
+}
+
+function paint(cv: HTMLCanvasElement, c: CanvasRenderingContext2D, pen: () => void, rows: string[][], at: number[], w: number, h: number) {
+  cv.width = w;
+  cv.height = h;
   c.fillStyle = "#000";
-  c.fillRect(0, 0, cv.width, cv.height);
+  c.fillRect(0, 0, w, h);
   pen();
   const each = (f: (w: string, x: number, y: number) => void) =>
     rows.forEach((r, i) => {
@@ -69,7 +85,7 @@ export function letter(rows: string[][]) {
   c.fillStyle = "#f00";
   each((w, x, y) => c.fillText(w, x, y));
   // a loaded brush leaves its edge a little uneven
-  const r = rng(cv.width);
+  const r = rng(w);
   c.globalCompositeOperation = "destination-out";
   for (let i = 0; i < 480; i++) {
     c.globalAlpha = 0.12 + r() * 0.3;
@@ -80,14 +96,7 @@ export function letter(rows: string[][]) {
   const tex = new THREE.CanvasTexture(cv);
   tex.anisotropy = 8;
   tex.premultiplyAlpha = true;
-  return {
-    tex,
-    ratio: cv.width / cv.height,
-    base: at[last] / cv.height,
-    pad: PAD / cv.width,
-    em: SIZE / cv.height,
-    drop: size[last].down / cv.height,
-  };
+  return tex;
 }
 
 export const blank = (): Lettering => ({

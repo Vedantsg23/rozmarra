@@ -447,7 +447,9 @@ export class Room {
     eye.updateMatrixWorld(true);
     for (let i = 0; i < 2; i++) {
       eye.update(r, scene);
+      const old = this.env;
       this.env = pmrem.fromCubemap(rt.texture).texture;
+      old?.dispose();
       for (const m of this.paint) {
         m.envMap = this.env;
         m.envMapIntensity = 0.5;

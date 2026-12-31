@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { FAR, NEAR, Pane, patchShaders, REACH, THROW, windowPattern } from "./light";
 import { FEET, NOT_MIRRORED, Room, shared, type Shared } from "./room";
 import { EYE, GAP, LINE, ROOMS } from "./rooms";
-import { letter, settings } from "./title";
+import { letter, settings, type Lettered } from "./title";
 import type { Clock } from "../things/clock";
 import type { Thing } from "../things/thing";
 import { FOV, onWall, paper, scaleAt, standAt, T, viewFor, wallY, type View } from "./view";
@@ -31,7 +31,7 @@ export class Stage {
   readonly rooms: Room[];
   readonly things: (Thing | null)[] = ROOMS.map(() => null);
   view: View = viewFor(1440, 900);
-  private lettered = new Map<number, ReturnType<typeof letter>[]>();
+  private lettered = new Map<number, Lettered[]>();
   /** the clock we pass on the way to the next room */
   clock: Clock | null = null;
   /** where along the wall we stand, in rooms */
@@ -235,7 +235,7 @@ export class Stage {
         over = v.wide ? (top - bent) * 0.93 : top * (v.w / v.h > 0.7 ? 0.32 : 0.42),
         low = v.h * 0.03;
       if (!this.lettered.has(i)) this.lettered.set(i, settings(t).map(letter));
-      const fit = (l: ReturnType<typeof letter>) =>
+      const fit = (l: Lettered) =>
           v.wide
             ? Math.min(room / l.ratio, (over - low) / l.base, (over - 6) / (l.base + l.drop))
             : Math.min(room / l.ratio, over / l.base),
@@ -245,7 +245,7 @@ export class Stage {
       // in pixels first, then back to the wall
       const left = v.edge - made.pad * wide,
         foot = v.wide ? top - Math.max(low, made.drop * high + 6) : Math.max(high * made.base + 18 + bent, top * 0.42);
-      u.tTitle.value = made.tex;
+      u.tTitle.value = made.paint();
       u.uFace.value.set(t.face);
       u.uShade.value.set(t.shade);
       u.uDim.value = t.dim ?? 0;
@@ -334,9 +334,10 @@ export class Stage {
     this.step(dt);
     const i = Math.min(ROOMS.length - 1, Math.max(0, Math.round(this.at))),
       state = [this.at, this.over, this.leaning.x, this.leaning.y],
-      moved = this.stirred || state.some((v, k) => Math.abs(v - this.last[k]) > 0.0004);
-    // leaves move slowly enough for every other picture
-    if (!moved && !(ROOMS[i].tree && this.odd++ % 2)) return;
+      walking = state.some((v, k) => Math.abs(v - this.last[k]) > 0.0004),
+      moved = this.stirred || walking;
+    // sixty pictures a second are plenty for things that move by themselves, and thirty for leaves
+    if (!walking && now - this.drawn < (this.stirred ? 14 : ROOMS[i].tree ? 30 : Infinity)) return;
     this.last = state;
     this.draw();
     // if this machine can't keep up, draw fewer pixels
@@ -351,7 +352,6 @@ export class Stage {
     this.drawn = now;
   }
   private last = [NaN, 0, 0, 0];
-  private odd = 0;
   private drawn = 0;
   private slow = 16;
   private eased = 0;

@@ -166,7 +166,18 @@ addEventListener(
   },
   { passive: true },
 );
-addEventListener("wheel", stop, { passive: true });
+addEventListener(
+  "wheel",
+  (e) => {
+    stop();
+    // two fingers sideways on a trackpad walk along the wall as well
+    if (root.classList.contains("walk") && !e.ctrlKey && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+      e.preventDefault();
+      scrollBy({ top: e.deltaX, behavior: "instant" });
+    }
+  },
+  { passive: false },
+);
 addEventListener("touchstart", stop, { passive: true });
 addEventListener("keydown", (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey || !root.classList.contains("walk")) return;
@@ -275,7 +286,7 @@ const frame = (now: number) => {
     noted = here();
     history.replaceState(null, "", noted ? "#" + rooms[noted].id : location.pathname + location.search);
   }
-  if (stage && things) {
+  if (stage) {
     stage.at = at;
     // the first time we stop somewhere and nobody touches anything, the thing shows itself
     const i = here();
@@ -283,11 +294,13 @@ const frame = (now: number) => {
       waiting = i;
       arrived = now;
     }
-    if (i > 0 && !touched.has(i) && !calm.matches && root.classList.contains("live") && show[i].alone?.((now - arrived) / 1000)) {
+    if (i > 0 && !touched.has(i) && !calm.matches && show[i]?.alone?.((now - arrived) / 1000)) {
       touched.add(i);
       selfMade = now;
     }
     stage.frame(dt, now);
+  }
+  if (things) {
     speak();
     const [, , cooker, lattu, , radio] = things,
       near = (k: number) => clamp(1.4 - Math.abs(at - k) * 2.2),
@@ -342,13 +355,15 @@ async function open() {
     e.preventDefault();
     flat("the graphics card gave up");
   });
-  things = made.things;
-  show = exhibits(things, sound);
   stage = made.stage;
   stage.onBroken = flat;
-  touches(stage, canvas, here, used);
   layout();
   root.classList.add("live");
+  things = await made.rest();
+  if (!root.classList.contains("walk")) return;
+  show = exhibits(things, sound);
+  touches(stage, canvas, here, used, (n) => go(Math.round(at) + n));
+  layout();
   root.dataset.state = "ready";
   if (import.meta.env.DEV || query.has("still")) Object.assign(window, { stage, show, sound });
 }

@@ -93,7 +93,7 @@ export function rice(fine: boolean) {
       false,
     ),
   );
-  const g = new THREE.CapsuleGeometry(0.0125, 0.062, fine ? 3 : 2, fine ? 7 : 5),
+  const g = new THREE.CapsuleGeometry(0.0125, 0.062, 2, fine ? 6 : 5),
     white = new THREE.Color("#fffaf0"),
     warm = new THREE.Color("#efe2c4");
   g.rotateZ(Math.PI / 2);
@@ -113,7 +113,7 @@ export function rice(fine: boolean) {
           sheenRoughness: 0.6,
         }),
       ),
-      fine ? 3000 : 1500,
+      fine ? 2400 : 1500,
       (o) => {
         const [x, z] = spot(r, R - 0.045),
           lift = r();

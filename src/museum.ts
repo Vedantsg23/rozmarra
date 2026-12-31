@@ -17,6 +17,7 @@ import { Tiffin } from "./things/tiffin";
 /** Give the browser a moment, so that the page keeps answering while the museum is being built. */
 const breathe = () => new Promise<void>((r) => setTimeout(r, 0));
 
+/** Builds the museum around the room we stand in. `rest` finishes the others while we look at it. */
 export async function build(canvas: HTMLCanvasElement, sound: Sound, fine: boolean, size: [number, number], first: number) {
   await Promise.all([document.fonts.load("400 40px 'Rozha One'", "Rozmarra रोज़मर्रा"), document.fonts.load("700 40px Mukta", "DO नहीं १२")]);
   const stage = new Stage(canvas, fine),
@@ -30,29 +31,30 @@ export async function build(canvas: HTMLCanvasElement, sound: Sound, fine: boole
     () => new Radio(play, fine),
     () => new Switch(play, fine),
   ];
-  // the room we are in comes first, the others follow while nobody waits for them
-  await breathe();
-  const order = makers.map((_, i) => i).sort((a, b) => Math.abs(a - first) - Math.abs(b - first));
-  for (const i of order) {
+  const open = async (i: number) => {
     stage.add(i, makers[i]());
     await breathe();
-  }
-  stage.clock = new Clock(fine);
-  stage.scene.add(stage.clock.group);
-  stage.clock.group.visible = false;
+    stage.ready(i);
+    if (stage.fails) throw new Error("its shaders don't run here");
+    await breathe();
+  };
   stage.resize(...size);
   stage.at = first;
-  for (const i of order) {
-    stage.ready(i);
-    await breathe();
-  }
-  if (stage.fails) throw new Error("its shaders don't run here");
-  const things = stage.things as unknown as Things;
-  return { stage, things };
+  await breathe();
+  await open(first);
+  const rest = async () => {
+    const order = makers.map((_, i) => i).sort((a, b) => Math.abs(a - first) - Math.abs(b - first));
+    for (const i of order.slice(1)) await open(i);
+    stage.clock = new Clock(fine);
+    stage.clock.group.visible = false;
+    stage.scene.add(stage.clock.group);
+    return stage.things as unknown as Things;
+  };
+  return { stage, rest };
 }
 
 /** Fingers and mice on the wall. */
-export function touches(stage: Stage, canvas: HTMLCanvasElement, here: () => number, used: () => void) {
+export function touches(stage: Stage, canvas: HTMLCanvasElement, here: () => number, used: () => void, walk: (rooms: number) => void) {
   const ray = new THREE.Raycaster(),
     p = new THREE.Vector2();
   const find = (e: PointerEvent) => {
@@ -68,11 +70,13 @@ export function touches(stage: Stage, canvas: HTMLCanvasElement, here: () => num
       (NonNullable<ReturnType<typeof find>> & { id: number; x: number; from: number; when: number; speed: number; moved: boolean }) | null =
       null,
     last = 0;
+  /** a finger on the bare wall, which pulls the wall along */
+  let pull: { id: number; x: number; y: number } | null = null;
   const unit = () => scaleAt(stage.view, SPOT.z);
   canvas.addEventListener("pointerdown", (e) => {
     if (e.button) return;
     const f = find(e);
-    if (!f) return;
+    if (!f) return void (pull = { id: e.pointerId, x: e.clientX, y: e.clientY });
     held = { ...f, id: e.pointerId, x: e.clientX, from: e.clientX, when: e.timeStamp, speed: 0, moved: false };
     canvas.setPointerCapture(e.pointerId);
     canvas.style.cursor = "grabbing";
@@ -95,6 +99,11 @@ export function touches(stage: Stage, canvas: HTMLCanvasElement, here: () => num
     }
   });
   const end = (e: PointerEvent, tap: boolean) => {
+    if (pull && e.pointerId === pull.id) {
+      const dx = e.clientX - pull.x;
+      if (tap && Math.abs(dx) > 48 && Math.abs(dx) > 1.6 * Math.abs(e.clientY - pull.y)) walk(dx < 0 ? 1 : -1);
+      pull = null;
+    }
     if (!held || e.pointerId !== held.id) return;
     const h = held;
     held = null;
