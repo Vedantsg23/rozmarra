@@ -468,7 +468,7 @@ html:not(.walk) .words {
 html:not(.walk) .do {
   display: none;
 }
-@media (max-aspect-ratio: 105/100) {
+@media (max-width: 639px) and (max-aspect-ratio: 105/100) {
   html:not(.walk) .still img {
     aspect-ratio: 3/4;
     max-height: 88svh;
