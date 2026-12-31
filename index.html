@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rozmarra, a museum of everyday Indian things you may touch</title>
+<meta name="description" content="Open a tiffin, make a pressure cooker whistle, throw a lattu, light a diya, tune an old radio. A small museum in your browser, built with code by Vedant Gadage.">
+<meta name="theme-color" content="#1d3550">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://rozmarra.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rozmarra, a museum of everyday Indian things">
+<meta property="og:description" content="Six things from Indian homes along one wall, from early morning to lights out. You may touch everything.">
+<meta property="og:image" content="https://rozmarra.vercel.app/card.jpg">
+<meta property="og:url" content="https://rozmarra.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.classList.add("walk")</script>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="wall" aria-hidden="true"></canvas>
+
+<main>
+  <section class="room" id="entrance" style="--low:#2f5277;--ink:#23456b">
+    <picture class="still"><source media="(min-aspect-ratio: 105/100)" srcset="/stills/entrance-wide.webp"><img src="/stills/entrance-tall.webp" alt="A white enamel sign on a painted wall. It said Do not touch in Hindi and English, until somebody corrected both lines in red. A glass of tea steams on the counter below." fetchpriority="high"></picture>
+    <div class="words">
+      <h1><span lang="hi">रोज़मर्रा</span> Rozmarra</h1>
+      <p>Rozmarra is Hindi for the everyday. This is a small museum of things from Indian homes, set out along one wall from early morning to lights out. You may touch everything.</p>
+      <div class="do"><button data-do="loud" type="button">Come in, sound on</button><button data-do="quiet" type="button" class="plain">Come in quietly</button></div>
+    </div>
+  </section>
+
+  <section class="room" id="tiffin" style="--low:#1c694f;--ink:#175a43">
+    <picture class="still"><source media="(min-aspect-ratio: 105/100)" srcset="/stills/tiffin-wide.webp"><img src="/stills/tiffin-tall.webp" loading="lazy" alt="A steel tiffin opened out on a mosaic counter: rice, dal with a red chilli, okra and chapatis, with the lid leaning on the wall."></picture>
+    <div class="words">
+      <h2><span lang="hi">डब्बा</span> Tiffin</h2>
+      <p><b>Half past seven.</b> Lunch for one, in four floors. The long clasp presses every floor shut on the one below, so the dal stays where it is, even on a crowded train. Mumbai’s dabbawalas have carried boxes like this from kitchens to offices since 1890.</p>
+      <div class="do"><button data-do="act" type="button">Open the tiffin</button><output></output></div>
+    </div>
+  </section>
+
+  <section class="room" id="cooker" style="--low:#a53c27;--ink:#97331f">
+    <picture class="still"><source media="(min-aspect-ratio: 105/100)" srcset="/stills/cooker-wide.webp"><img src="/stills/cooker-tall.webp" loading="lazy" alt="An aluminium pressure cooker on a gas stove, blowing steam from under its weight."></picture>
+    <div class="words">
+      <h2><span lang="hi">कुकर</span> Pressure cooker</h2>
+      <p><b>One o’clock.</b> The weight on the lid holds the steam in. Under that pressure water boils near 120&nbsp;°C instead of 100, so dal goes soft in about a third of the time. When the steam lifts the weight, the whole building hears it.</p>
+      <div class="do"><button data-do="act" type="button">Light the stove</button><output></output></div>
+    </div>
+  </section>
+
+  <section class="room" id="lattu" style="--low:#2747a0;--ink:#24429a">
+    <picture class="still"><source media="(min-aspect-ratio: 105/100)" srcset="/stills/lattu-wide.webp"><img src="/stills/lattu-tall.webp" loading="lazy" alt="A painted wooden spinning top standing on its nail beside its string and five glass marbles, in low evening sun."></picture>
+    <div class="words">
+      <h2><span lang="hi">लट्टू</span> Lattu</h2>
+      <p><b>Five o’clock.</b> Wind the string round the top, throw it, and pull. As long as it spins fast, gravity can’t knock it over, only push it round in a circle. Then it slows, the circle grows, and it lies down.</p>
+      <div class="do"><button data-do="act" type="button">Throw the top</button><output></output></div>
+    </div>
+  </section>
+
+  <section class="room" id="diya" style="--low:#6d1a4c;--ink:#6d1a4c">
+    <picture class="still"><source media="(min-aspect-ratio: 105/100)" srcset="/stills/diya-wide.webp"><img src="/stills/diya-tall.webp" loading="lazy" alt="Six clay lamps burning on a rangoli of orange and pink petals, lighting a dark pink wall."></picture>
+    <div class="words">
+      <h2><span lang="hi">दीया</span> Diya</h2>
+      <p><b>Seven o’clock.</b> Clay, oil and a twist of cotton. The cotton hardly burns. It draws the oil up, and the flame feeds on the vapour. Look at the counter: as the saying goes, it is darkest under the lamp.</p>
+      <div class="do"><button data-do="act" type="button">Light a lamp</button><output></output></div>
+    </div>
+  </section>
+
+  <section class="room" id="radio" style="--low:#12464e;--ink:#12464e">
+    <picture class="still"><source media="(min-aspect-ratio: 105/100)" srcset="/stills/radio-wide.webp"><img src="/stills/radio-tall.webp" loading="lazy" alt="A wooden valve radio glowing in a dark room, tuned to Ceylon, with a crocheted cloth on top."></picture>
+    <div class="words">
+      <h2><span lang="hi">रेडियो</span> Radio</h2>
+      <p><b>Ten o’clock.</b> At independence India had six radio stations, and they’re all on this dial. In the 1950s All India Radio stopped playing film songs, so people turned the needle to Ceylon.</p>
+      <div class="do"><button data-do="act" type="button">Switch it on</button><button data-do="off" type="button" class="plain" hidden>Switch it off</button><output></output></div>
+    </div>
+  </section>
+
+  <section class="room" id="switch" style="--low:#3a3566;--ink:#352f60">
+    <picture class="still"><source media="(min-aspect-ratio: 105/100)" srcset="/stills/switch-wide.webp"><img src="/stills/switch-tall.webp" loading="lazy" alt="A round black light switch with a brass lever on a wooden board, under a bare bulb."></picture>
+    <div class="words">
+      <h2><span lang="hi">शुभ रात्रि</span> Good night</h2>
+      <p><b>Eleven o’clock.</b> The last one out switches off the light.</p>
+      <div class="do"><button data-do="act" type="button">Switch off the light</button><output></output></div>
+      <p class="small">Rozmarra is a design project by Vedant Gadage, a computer engineering student in Pune. Everything on this wall is drawn and played by code in your browser: no 3D files, no photos, no recordings. <a href="https://github.com/Vedantsg23/rozmarra">See the code</a> or <a href="https://vedant-gadage.vercel.app/">more of his work</a>.</p>
+    </div>
+  </section>
+</main>
+
+<button id="sound" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>Sound</span></button>
+
+<nav aria-label="The day">
+  <ol>
+    <li style="--t:0"><a href="#entrance" aria-label="6:45 in the morning, the entrance">6:45<small> am</small></a></li>
+    <li style="--t:.046"><a href="#tiffin" aria-label="7:30 in the morning, tiffin">7:30<small> am</small></a></li>
+    <li style="--t:.385"><a href="#cooker" aria-label="1 in the afternoon, pressure cooker">1:00<small> pm</small></a></li>
+    <li style="--t:.631"><a href="#lattu" aria-label="5 in the afternoon, lattu">5:00<small> pm</small></a></li>
+    <li style="--t:.754"><a href="#diya" aria-label="7 in the evening, diya">7:00<small> pm</small></a></li>
+    <li style="--t:.938"><a href="#radio" aria-label="10 at night, radio">10:00<small> pm</small></a></li>
+    <li style="--t:1"><a href="#switch" aria-label="11 at night, good night">11:00<small> pm</small></a></li>
+  </ol>
+  <i id="sun" aria-hidden="true"></i>
+</nav>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
