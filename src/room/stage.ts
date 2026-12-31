@@ -178,6 +178,8 @@ export class Stage {
     this.things[room] = thing;
     thing.group.position.set(room * GAP + SPOT.x, SPOT.y, SPOT.z);
     this.scene.add(thing.group);
+    thing.arrange?.(this.view.wide);
+    this.lettering();
   }
 
   /** Photograph a room for its reflections, without the exhibit standing in the way. */
@@ -185,15 +187,17 @@ export class Stage {
     const r = this.rooms[room],
       thing = this.things[room];
     if (r.env) return;
-    const seen = this.things.map((t) => t?.group.visible);
-    this.things.forEach((t) => t && (t.group.visible = false));
+    // rooms further along the wall are switched off while we walk: this one has to be there for its own picture
+    const all = [...this.rooms, ...this.things.filter((t) => t !== null), ...(this.clock ? [this.clock] : [])].map((o) => o.group),
+      seen = all.map((g) => g.visible);
+    all.forEach((g) => (g.visible = g === r.group));
     this.lightUp(room);
     this.renderer.shadowMap.needsUpdate = true;
     this.tex.polish.uOn.value = 0;
     this.stood(-1);
     const env = r.capture(this.renderer, this.scene, this.pmrem);
     this.tex.polish.uOn.value = this.reflecting ? 1 : 0;
-    this.things.forEach((t, i) => t && (t.group.visible = seen[i]!));
+    all.forEach((g, i) => (g.visible = seen[i]));
     const shiny = new Set<THREE.MeshStandardMaterial>();
     thing?.group.traverse((o) => {
       for (const m of [(o as THREE.Mesh).material ?? []].flat())
