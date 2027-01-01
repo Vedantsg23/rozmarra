@@ -392,7 +392,8 @@ nav small {
     top: 13px;
   }
 }
-@media (max-width: 1000px) {
+/* 6:45 and 7:30 stand so close together that "am" only fits between them on a wide window. */
+@media (max-width: 1439px) {
   nav small {
     display: none;
   }
